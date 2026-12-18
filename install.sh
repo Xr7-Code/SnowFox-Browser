@@ -26,7 +26,6 @@ sudo mkdir -p /etc/firefox-esr/policies/
 sudo cp "$SCRIPT_DIR/policies.json" /etc/firefox-esr/policies/policies.json
 sudo chmod 644 /etc/firefox-esr/policies/policies.json
 
-# Falls Firefox über /usr/lib/firefox-esr läuft, distribution/policies.json setzen
 if [ -d /usr/lib/firefox-esr ]; then
     sudo mkdir -p /usr/lib/firefox-esr/distribution/
     sudo cp "$SCRIPT_DIR/policies.json" /usr/lib/firefox-esr/distribution/policies.json
@@ -39,10 +38,6 @@ PROFILE_DIR=""
 
 for base in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
     if [ -f "$base/profiles.ini" ]; then
-        # profiles.ini auslesen:
-        # Sektion [Install...] enthält Default=<relativer Pfad>
-        # Sektion [ProfileN] enthält Path=<relativer Pfad> und Default=1
-        # Wir prüfen zuerst [Install...] -> Default, dann [ProfileN] -> Default=1
         active_rel=""
 
         # 1) Bevorzugt: Default= unter [Install...]
@@ -96,10 +91,13 @@ echo "[*] Active profile: $PROFILE_DIR"
 echo "[*] Installing user.js..."
 cp "$SCRIPT_DIR/user.js" "$PROFILE_DIR/user.js"
 
-# --- 5. chrome/userChrome.css platzieren ---
-echo "[*] Installing userChrome.css..."
+# --- 5. chrome/userChrome.css & userContent.css platzieren ---
+echo "[*] Installing userChrome.css and userContent.css..."
 mkdir -p "$PROFILE_DIR/chrome"
 cp "$SCRIPT_DIR/chrome/userChrome.css" "$PROFILE_DIR/chrome/userChrome.css"
+if [ -f "$SCRIPT_DIR/chrome/userContent.css" ]; then
+    cp "$SCRIPT_DIR/chrome/userContent.css" "$PROFILE_DIR/chrome/userContent.css"
+fi
 
 # --- 6. .desktop-Eintrag für SnowFox Browser ---
 echo "[*] Creating desktop entry..."
@@ -139,12 +137,12 @@ echo ""
 echo "[✓] Done."
 echo ""
 echo "Now completely restart Firefox:"
-echo "    pkill firefox-esr; sleep 2; firefox-esr &"
+echo "    pkill -9 firefox-esr; sleep 2; firefox-esr &"
 echo ""
 echo "Verify:"
 echo "    about:policies              -> policies active"
 echo "    about:addons                -> uBlock Origin installed"
 echo "    about:preferences#search    -> Startpage is default"
-echo "    Sidebar (left)              -> vertical tabs, violet accent"
+echo "    Sidebar (left)              -> vertical tabs, violet accent, dark mode"
 echo ""
 echo "Desktop entry: SnowFox Browser should appear in the application menu."
