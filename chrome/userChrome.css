@@ -255,3 +255,10 @@ notification-message {
   color: var(--sf-fg) !important;
   border-color: var(--sf-bg) !important;
 }
+
+/* Tabs von anderen Geräten in der Seitenleiste ausblenden */
+#sync-tabs-menuitem,
+#sidebar-box [data-l10n-id*="synced-tabs"],
+#sidebar-box [data-l10n-id*="sync-tabs"] {
+  display: none !important;
+}
