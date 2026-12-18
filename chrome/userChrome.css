@@ -1,88 +1,125 @@
 /* SnowFoxOS Browser — userChrome.css
- * Basis: nightfox theme (SnowFoxOS v4)
- * Ziel: native vertikale Tabs, Sidebar links, minimale Oberfläche
+ * Theme: nightfox (SnowFoxOS v4)
+ * dark = true
+ * accent = #9B59B6 / accent2 = #6C3483 / accent3 = #B07CC6
+ * bg = #15161A / bg2 = #1E2028
+ * fg = #E5E9F0 / fg_dim = #8A919E
  */
 
+:root {
+  --sf-bg: #15161A;
+  --sf-bg2: #1E2028;
+  --sf-accent: #9B59B6;
+  --sf-accent2: #6C3483;
+  --sf-accent3: #B07CC6;
+  --sf-fg: #E5E9F0;
+  --sf-fg-dim: #8A919E;
+}
+
 /* ============================================================
- * 1. Sidebar / Vertikale Tabs — Grundfläche
+ * 1. Globale Chrome-Flächen
  * ============================================================ */
 
-#sidebar-box {
-  background-color: #15161A !important;
-  border-right: 1px solid #1E2028 !important;
-}
-
-#sidebar-header {
-  background-color: #15161A !important;
-  color: #8A919E !important;
-  border-bottom: 1px solid #1E2028 !important;
-  font-size: 11px !important;
-  padding: 6px 10px !important;
+#main-window,
+#browser,
+#appcontent,
+#tabbrowser-tabbox,
+#navigator-toolbox,
+#nav-bar,
+#PersonalToolbar,
+#TabsToolbar {
+  background-color: var(--sf-bg) !important;
+  color: var(--sf-fg) !important;
 }
 
 /* ============================================================
- * 2. Vertikale Tabs — Container
+ * 2. Sidebar / Vertikale Tabs — Grundfläche
  * ============================================================ */
 
-#vertical-tabs {
-  background-color: #15161A !important;
+#sidebar-box,
+#sidebar-main,
+#sidebar,
+#vertical-tabs,
+#tabbrowser-tabs[orient="vertical"] {
+  background-color: var(--sf-bg) !important;
+  color: var(--sf-fg) !important;
+  border-right: 1px solid var(--sf-bg2) !important;
+}
+
+#sidebar-header,
+#sidebar-panel-header {
+  background-color: var(--sf-bg) !important;
+  color: var(--sf-fg-dim) !important;
+  border-bottom: 1px solid var(--sf-bg2) !important;
+}
+
+/* Sidebar-Fußzeile (Zahnrad, Verlauf, Lesezeichen, Downloads) */
+#sidebar-footer,
+#sidebar-main-footer,
+.sidebar-footer,
+#sidebar-main .sidebar-footer {
+  background-color: var(--sf-bg) !important;
+  border-top: 1px solid var(--sf-bg2) !important;
+}
+
+#sidebar-main toolbarbutton,
+#sidebar-main button {
+  color: var(--sf-fg-dim) !important;
+}
+
+#sidebar-main toolbarbutton:hover,
+#sidebar-main button:hover {
+  background-color: var(--sf-bg2) !important;
+  color: var(--sf-fg) !important;
 }
 
 /* ============================================================
- * 3. Aktiver Tab — linker Akzentbalken + Hintergrund
+ * 3. Vertikale Tabs — aktiver Tab mit violettem linken Balken
  * ============================================================ */
 
 #vertical-tabs .tabbrowser-tab[selected="true"],
-#vertical-tabs .tabbrowser-tab[visuallyselected="true"] {
-  background-color: #1E2028 !important;
-  border-left: 3px solid #9B59B6 !important;
+#vertical-tabs .tabbrowser-tab[visuallyselected="true"],
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected="true"],
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[visuallyselected="true"] {
+  background-color: var(--sf-bg2) !important;
+  border-left: 3px solid var(--sf-accent) !important;
   border-radius: 0 !important;
 }
 
-/* ============================================================
- * 4. Inaktive Tabs — kein linker Balken (Ausrichtung)
- * ============================================================ */
-
-#vertical-tabs .tabbrowser-tab:not([selected="true"]) {
+/* Inaktive Tabs */
+#vertical-tabs .tabbrowser-tab:not([selected="true"]),
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected="true"]) {
   border-left: 3px solid transparent !important;
   background-color: transparent !important;
 }
 
-/* ============================================================
- * 5. Hover-Zustand — dezente Hervorhebung
- * ============================================================ */
-
-#vertical-tabs .tabbrowser-tab:not([selected="true"]):hover {
-  background-color: #1E2028 !important;
+/* Hover */
+#vertical-tabs .tabbrowser-tab:not([selected="true"]):hover,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected="true"]):hover {
+  background-color: var(--sf-bg2) !important;
 }
 
-/* ============================================================
- * 6. Tab-Favicon — aktiver Tab heller, inaktive gedimmt
- * ============================================================ */
+/* Tab-Titel */
+#vertical-tabs .tabbrowser-tab[selected="true"] .tab-label,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected="true"] .tab-label {
+  color: var(--sf-fg) !important;
+}
 
-#vertical-tabs .tabbrowser-tab[selected="true"] .tab-icon-image,
-#vertical-tabs .tabbrowser-tab[visuallyselected="true"] .tab-icon-image {
+#vertical-tabs .tabbrowser-tab:not([selected="true"]) .tab-label,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected="true"]) .tab-label {
+  color: var(--sf-fg-dim) !important;
+}
+
+/* Tab-Favicons */
+#vertical-tabs .tabbrowser-tab[selected="true"] .tab-icon-image {
   filter: brightness(1.2) !important;
 }
-
 #vertical-tabs .tabbrowser-tab:not([selected="true"]) .tab-icon-image {
-  opacity: 0.6 !important;
+  opacity: 0.65 !important;
 }
 
 /* ============================================================
- * 7. Tab-Titel — Farbe
- * ============================================================ */
-
-#vertical-tabs .tabbrowser-tab[selected="true"] .tab-label {
-  color: #E5E9F0 !important;
-}
-
-#vertical-tabs .tabbrowser-tab:not([selected="true"]) .tab-label {
-  color: #8A919E !important;
-}
-
-/* ============================================================
- * 8. Horizontale Tab-Leiste ausblenden (bei vertikalen Tabs redundant)
+ * 4. Horizontale Tab-Leiste ausblenden
  * ============================================================ */
 
 #TabsToolbar {
@@ -90,68 +127,131 @@
 }
 
 /* ============================================================
- * 9. Oberer Bereich / Toolbar — dunkle Fläche
+ * 5. Navigation / Adressleiste
  * ============================================================ */
 
 #nav-bar {
-  background-color: #15161A !important;
-  border-bottom: 1px solid #1E2028 !important;
+  background-color: var(--sf-bg) !important;
+  border-bottom: 1px solid var(--sf-bg2) !important;
+  box-shadow: none !important;
 }
 
-/* ============================================================
- * 10. Adressleiste — bg2, Akzentrahmen bei Fokus
- * ============================================================ */
-
-#urlbar-background {
-  background-color: #1E2028 !important;
-  border: 1px solid #1E2028 !important;
+#urlbar-background,
+#urlbar[open] > #urlbar-background {
+  background-color: var(--sf-bg2) !important;
+  border: 1px solid var(--sf-bg2) !important;
   border-radius: 4px !important;
+  box-shadow: none !important;
 }
 
-#urlbar[focused="true"] #urlbar-background {
-  border-color: #9B59B6 !important;
+#urlbar[focused="true"] > #urlbar-background,
+#urlbar[open] > #urlbar-background {
+  border-color: var(--sf-accent) !important;
 }
 
-#urlbar-input {
-  color: #E5E9F0 !important;
+#urlbar-input,
+#urlbar-input::placeholder,
+.searchbar-textbox {
+  color: var(--sf-fg) !important;
+  background-color: transparent !important;
+}
+
+#urlbar-input::placeholder {
+  color: var(--sf-fg-dim) !important;
+  opacity: 0.8 !important;
+}
+
+/* Toolbar-Buttons */
+toolbarbutton {
+  color: var(--sf-fg-dim) !important;
+}
+
+toolbarbutton:hover {
+  background-color: var(--sf-bg2) !important;
+  color: var(--sf-fg) !important;
 }
 
 /* ============================================================
- * 11. Sidebar-Werkzeugleiste (Verlauf, Lesezeichen etc.)
+ * 6. Sidebar- und Toolbar-Trennlinien
  * ============================================================ */
 
-#sidebar {
-  background-color: #15161A !important;
-}
-
-#sidebar-panel-header {
-  background-color: #15161A !important;
-  color: #8A919E !important;
+#navigator-toolbox {
+  border-bottom: 1px solid var(--sf-bg2) !important;
 }
 
 /* ============================================================
- * 12. Kontextmenüs — dunkel
+ * 7. Kontextmenüs / Popups / Dropdowns
  * ============================================================ */
 
-menupopup {
-  background-color: #1E2028 !important;
-  border: 1px solid #15161A !important;
+menupopup,
+panel,
+.panel-arrowcontent,
+#PopupSearchAutoComplete,
+#urlbar-results {
+  background-color: var(--sf-bg2) !important;
+  color: var(--sf-fg) !important;
+  border: 1px solid var(--sf-bg) !important;
 }
 
-menuitem {
-  color: #E5E9F0 !important;
+menuitem,
+menu,
+.panel-subview-body {
+  color: var(--sf-fg) !important;
 }
 
-menuitem:hover {
-  background-color: #9B59B6 !important;
-  color: #15161A !important;
+menuitem:hover,
+menu:hover,
+menuitem[_moz-menuactive="true"] {
+  background-color: var(--sf-accent) !important;
+  color: var(--sf-bg) !important;
 }
 
 /* ============================================================
- * 13. Scrollleisten — schmal, dunkel
+ * 8. Lesezeichenleiste (falls eingeblendet)
+ * ============================================================ */
+
+#PersonalToolbar {
+  background-color: var(--sf-bg) !important;
+  border-bottom: 1px solid var(--sf-bg2) !important;
+}
+
+#PersonalToolbar toolbarbutton {
+  color: var(--sf-fg-dim) !important;
+}
+
+#PersonalToolbar toolbarbutton:hover {
+  background-color: var(--sf-bg2) !important;
+  color: var(--sf-fg) !important;
+}
+
+/* ============================================================
+ * 9. Scrollleisten
  * ============================================================ */
 
 * {
   scrollbar-width: thin !important;
-  scrollbar-color: #1E2028 #15161A !important;
+  scrollbar-color: var(--sf-bg2) var(--sf-bg) !important;
+}
+
+/* ============================================================
+ * 10. Sidebar-Panels (Verlauf, Lesezeichen, Downloads)
+ * ============================================================ */
+
+#sidebar-panel-header,
+#history-panel,
+#bookmarksPanel,
+#downloadsPanel {
+  background-color: var(--sf-bg) !important;
+  color: var(--sf-fg) !important;
+}
+
+/* ============================================================
+ * 11. Findbar / Notification Bars
+ * ============================================================ */
+
+findbar,
+notification-message {
+  background-color: var(--sf-bg2) !important;
+  color: var(--sf-fg) !important;
+  border-color: var(--sf-bg) !important;
 }
