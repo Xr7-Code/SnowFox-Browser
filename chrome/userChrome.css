@@ -1,0 +1,157 @@
+/* SnowFoxOS Browser — userChrome.css
+ * Basis: nightfox theme (SnowFoxOS v4)
+ * Ziel: native vertikale Tabs, Sidebar links, minimale Oberfläche
+ */
+
+/* ============================================================
+ * 1. Sidebar / Vertikale Tabs — Grundfläche
+ * ============================================================ */
+
+#sidebar-box {
+  background-color: #15161A !important;
+  border-right: 1px solid #1E2028 !important;
+}
+
+#sidebar-header {
+  background-color: #15161A !important;
+  color: #8A919E !important;
+  border-bottom: 1px solid #1E2028 !important;
+  font-size: 11px !important;
+  padding: 6px 10px !important;
+}
+
+/* ============================================================
+ * 2. Vertikale Tabs — Container
+ * ============================================================ */
+
+#vertical-tabs {
+  background-color: #15161A !important;
+}
+
+/* ============================================================
+ * 3. Aktiver Tab — linker Akzentbalken + Hintergrund
+ * ============================================================ */
+
+#vertical-tabs .tabbrowser-tab[selected="true"],
+#vertical-tabs .tabbrowser-tab[visuallyselected="true"] {
+  background-color: #1E2028 !important;
+  border-left: 3px solid #9B59B6 !important;
+  border-radius: 0 !important;
+}
+
+/* ============================================================
+ * 4. Inaktive Tabs — kein linker Balken (Ausrichtung)
+ * ============================================================ */
+
+#vertical-tabs .tabbrowser-tab:not([selected="true"]) {
+  border-left: 3px solid transparent !important;
+  background-color: transparent !important;
+}
+
+/* ============================================================
+ * 5. Hover-Zustand — dezente Hervorhebung
+ * ============================================================ */
+
+#vertical-tabs .tabbrowser-tab:not([selected="true"]):hover {
+  background-color: #1E2028 !important;
+}
+
+/* ============================================================
+ * 6. Tab-Favicon — aktiver Tab heller, inaktive gedimmt
+ * ============================================================ */
+
+#vertical-tabs .tabbrowser-tab[selected="true"] .tab-icon-image,
+#vertical-tabs .tabbrowser-tab[visuallyselected="true"] .tab-icon-image {
+  filter: brightness(1.2) !important;
+}
+
+#vertical-tabs .tabbrowser-tab:not([selected="true"]) .tab-icon-image {
+  opacity: 0.6 !important;
+}
+
+/* ============================================================
+ * 7. Tab-Titel — Farbe
+ * ============================================================ */
+
+#vertical-tabs .tabbrowser-tab[selected="true"] .tab-label {
+  color: #E5E9F0 !important;
+}
+
+#vertical-tabs .tabbrowser-tab:not([selected="true"]) .tab-label {
+  color: #8A919E !important;
+}
+
+/* ============================================================
+ * 8. Horizontale Tab-Leiste ausblenden (bei vertikalen Tabs redundant)
+ * ============================================================ */
+
+#TabsToolbar {
+  visibility: collapse !important;
+}
+
+/* ============================================================
+ * 9. Oberer Bereich / Toolbar — dunkle Fläche
+ * ============================================================ */
+
+#nav-bar {
+  background-color: #15161A !important;
+  border-bottom: 1px solid #1E2028 !important;
+}
+
+/* ============================================================
+ * 10. Adressleiste — bg2, Akzentrahmen bei Fokus
+ * ============================================================ */
+
+#urlbar-background {
+  background-color: #1E2028 !important;
+  border: 1px solid #1E2028 !important;
+  border-radius: 4px !important;
+}
+
+#urlbar[focused="true"] #urlbar-background {
+  border-color: #9B59B6 !important;
+}
+
+#urlbar-input {
+  color: #E5E9F0 !important;
+}
+
+/* ============================================================
+ * 11. Sidebar-Werkzeugleiste (Verlauf, Lesezeichen etc.)
+ * ============================================================ */
+
+#sidebar {
+  background-color: #15161A !important;
+}
+
+#sidebar-panel-header {
+  background-color: #15161A !important;
+  color: #8A919E !important;
+}
+
+/* ============================================================
+ * 12. Kontextmenüs — dunkel
+ * ============================================================ */
+
+menupopup {
+  background-color: #1E2028 !important;
+  border: 1px solid #15161A !important;
+}
+
+menuitem {
+  color: #E5E9F0 !important;
+}
+
+menuitem:hover {
+  background-color: #9B59B6 !important;
+  color: #15161A !important;
+}
+
+/* ============================================================
+ * 13. Scrollleisten — schmal, dunkel
+ * ============================================================ */
+
+* {
+  scrollbar-width: thin !important;
+  scrollbar-color: #1E2028 #15161A !important;
+}
