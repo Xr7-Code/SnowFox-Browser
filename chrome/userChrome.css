@@ -256,9 +256,50 @@ notification-message {
   border-color: var(--sf-bg) !important;
 }
 
-/* Tabs von anderen Geräten in der Seitenleiste ausblenden */
+/* Tabs von anderen Geräten / Sync-UI vollständig ausblenden */
 #sync-tabs-menuitem,
+#sidebar-switcher-tabs,
 #sidebar-box [data-l10n-id*="synced-tabs"],
-#sidebar-box [data-l10n-id*="sync-tabs"] {
+#sidebar-box [data-l10n-id*="sync-tabs"],
+#allTabsMenu-syncedTabs,
+#menu_tabsSidebar,
+#appMenuViewTabsSidebar,
+#appMenuRemoteTabs,
+#PanelUI-remotetabs-main,
+.sync-ui-item {
   display: none !important;
+}
+
+/* ============================================================
+ * 14. Onboarding / Pinned-Tabs-Banner in der Sidebar ausblenden
+ * ============================================================ */
+
+#vertical-tabs .pinned-tabs-container,
+#vertical-tabs [data-l10n-id*="vertical-tabs-pinned"],
+#vertical-tabs .tabbrowser-tab[part="tab"][pinned]:not([selected]) {
+  /* nicht ausblenden, aber Banner drumherum */
+}
+
+/* Das violette Onboarding-Panel */
+#drag-to-pin-promo-card,
+#vertical-tabs .vertical-tabs-pinned-tabs-promo,
+#vertical-tabs .pinned-tabs-promo,
+#vertical-tabs [class*="promo"],
+#vertical-tabs [class*="onboarding"],
+#sidebar-main .pinned-tabs-promo,
+#sidebar-main [class*="promo"] {
+  display: none !important;
+}
+
+/* Falls das Banner über ein normales Panel/Popup gerendert wird */
+#sidebar-main .sidebar-panel,
+#sidebar-main .panel-header {
+  background-color: var(--sf-bg) !important;
+}
+
+/* Sidebar-Kopfzeile (dort wo „Search or enter address" / Menü sitzt) */
+#sidebar-main .sidebar-header,
+#sidebar-main .sidebar-top {
+  background-color: var(--sf-bg) !important;
+  border-bottom: 1px solid var(--sf-bg2) !important;
 }

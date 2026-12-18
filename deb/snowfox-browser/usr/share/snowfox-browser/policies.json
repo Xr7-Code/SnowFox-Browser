@@ -1,0 +1,83 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableFirefoxAccounts": true,
+    "DisableAccounts": true,
+    "DisableFeedbackCommands": true,
+    "DisableSetDesktopBackground": false,
+    "DontCheckDefaultBrowser": true,
+    "AIControls": {
+      "Default": {
+        "Locked": true,
+        "Value": "blocked"
+      }
+    },
+    "ExtensionSettings": {
+      "uBlock0@raymondhill.net": {
+        "installation_mode": "force_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+      }
+    },
+    "SearchEngines": {
+      "Add": [
+        {
+          "Name": "Startpage",
+          "URLTemplate": "https://www.startpage.com/sp/search?query={searchTerms}",
+          "IconURL": "https://www.startpage.com/favicon.ico",
+          "Method": "GET",
+          "Alias": "@sp"
+        }
+      ],
+      "Default": "Startpage",
+      "Remove": [
+        "Google",
+        "Bing",
+        "Amazon.com",
+        "eBay",
+        "Perplexity"
+      ]
+    },
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "SponsoredPocket": false,
+      "SponsoredStories": false,
+      "Pocket": false,
+      "Search": false,
+      "TopSites": false,
+      "Highlights": false,
+      "Locked": true
+    },
+    "NewTabPage": false,
+    "UserMessaging": {
+      "WhatsNew": false,
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "UrlbarInterventions": false
+    },
+    "Homepage": {
+      "URL": "about:blank",
+      "StartPage": "homepage",
+      "Locked": true
+    },
+    "Preferences": {
+      "browser.theme.content-theme": {
+        "Value": 0,
+        "Status": "locked"
+      },
+      "browser.theme.toolbar-theme": {
+        "Value": 0,
+        "Status": "locked"
+      },
+      "ui.systemUsesDarkTheme": {
+        "Value": 1,
+        "Status": "locked"
+      },
+      "layout.css.prefers-color-scheme.content-override": {
+        "Value": 0,
+        "Status": "locked"
+      }
+    }
+  }
+}

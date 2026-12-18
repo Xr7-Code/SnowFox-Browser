@@ -1,0 +1,11 @@
+Package: snowfox-browser
+Version: 1.0.0
+Section: web
+Priority: optional
+Architecture: amd64
+Depends: firefox-esr
+Maintainer: Xr7-Code <xr7@localhost>
+Description: Privacy-focused Firefox ESR profile for SnowFoxOS
+ Standalone profile wrapper around firefox-esr with nightfox theme,
+ vertical tabs, Startpage default search, uBlock Origin forced install,
+ and hardened resource settings. Does not modify the system Firefox.

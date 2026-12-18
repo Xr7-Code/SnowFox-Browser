@@ -10,6 +10,10 @@ user_pref("sidebar.position_start", true);
 user_pref("sidebar.expanded", true);
 user_pref("sidebar.visibility", "always-show");
 user_pref("browser.verticaltabs.sidebar-always-open", true);
+user_pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
+// "Tabs from other devices" aus der Sidebar-Leiste entfernen
+// (sidebar.main.tools listet die sichtbaren Tools; syncedtabs fehlt bewusst)
+user_pref("sidebar.main.tools", "history,bookmarks,opentabs");
 
 // ============================================================
 // 2. Dark Mode erzwingen (nightfox)
@@ -118,10 +122,14 @@ user_pref("browser.toolbars.bookmarks.visibility", "never");
 // ============================================================
 // 13. Ressourcen-Optimierung (RAM / CPU / Disk-I/O)
 // ============================================================
-// Disk-Cache aus, nur Memory-Cache (weniger Disk-I/O, mehr RAM-Kontrolle)
-user_pref("browser.cache.disk.enable", false);
+// Disk-Cache an, Memory-Cache begrenzt:
+// Disk-Cache (256 MB Deckel) vermeidet wiederholte Downloads/CPU-Last für
+// Assets; der Memory-Cache wird von 100 MB auf 64 MB reduziert.
+user_pref("browser.cache.disk.enable", true);
+user_pref("browser.cache.disk.capacity", 262144); // 256 MB
+user_pref("browser.cache.disk.smart_size.enabled", false);
 user_pref("browser.cache.memory.enable", true);
-user_pref("browser.cache.memory.capacity", 102400); // 100 MB
+user_pref("browser.cache.memory.capacity", 65536); // 64 MB
 
 // Session-Restore seltener schreiben (Standard 15s → 5min)
 user_pref("browser.sessionstore.interval", 300000);
@@ -137,6 +145,11 @@ user_pref("network.dns.disablePrefetch", true);
 user_pref("network.dns.disablePrefetchFromHTTPS", true);
 user_pref("network.predictor.enabled", false);
 user_pref("network.predictor.enable-prefetch", false);
+
+// Keine zusätzlichen Inhaltsprozesse im Leerlauf vorhalten:
+// spart 3 Prozesse (~0,4 GB RSS / ~0,06 GB PSS) ohne spürbare Start- oder
+// Ladeverzögerung; neue Prozesse werden bei Bedarf normal gestartet.
+user_pref("dom.ipc.processPrelaunch.enabled", false);
 
 // Inhaltsprozesse begrenzen (8 GB RAM → 4 ist ein guter Kompromiss)
 user_pref("dom.ipc.processCount", 4);
@@ -156,9 +169,6 @@ user_pref("browser.sessionhistory.max_total_viewers", 4);
 
 // HTTP/3 / QUIC optional aus, falls Probleme mit manchen Netzen
 // user_pref("network.http.http3.enable", false);
-
-// Bild-Decoding auf 1 Thread begrenzen (spart CPU bei vielen Bildern)
-user_pref("image.mem.decode_bytes_at_a_time", 32768);
 
 // Kein automatisches Vorladen von Links bei Hover
 user_pref("browser.urlbar.speculativeConnect.enabled", false);

@@ -51,6 +51,15 @@
   }
 }
 
+/* --- about:firefoxview: "Tabs from other devices" ausblenden --- */
+@-moz-document url-prefix("about:firefoxview") {
+  .sync-ui-item,
+  moz-page-nav-button[view="syncedtabs"],
+  view-syncedtabs {
+    display: none !important;
+  }
+}
+
 /* --- about:newtab / newtab: falls doch etwas geladen wird, dunkel --- */
 @-moz-document url("about:newtab"),
                url("about:home") {

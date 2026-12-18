@@ -1,0 +1,106 @@
+#!/bin/sh
+# SnowFox Browser launcher
+#
+# Starts the system firefox-esr binary with a completely separate profile
+# under $HOME/.config/snowfox-browser/profile and a private Firefox "app
+# distribution" directory under $HOME/.local/share/snowfox-browser/runtime.
+#
+# Why the private runtime directory:
+#   Firefox ESR 153 only reads enterprise policies from
+#     - /etc/firefox/policies/policies.json (system-wide, MOZ_SYSTEM_POLICIES), or
+#     - <XREAppDist>/policies.json (distribution/ next to the Firefox binary).
+#   It does NOT read a profile-local distribution/policies.json, and there is
+#   no MOZ_ENTERPRISE_POLICIES_DIR environment variable in ESR 153.
+#   Therefore the wrapper creates a private app directory consisting of a copy
+#   of the small firefox-esr launcher plus symlinks to the system libraries,
+#   with its own distribution/policies.json. Running that launcher makes
+#   XREAppDist point to our private distribution directory, so policies are
+#   supplied only to this SnowFox instance without touching system files.
+#
+# The policies are additionally copied to PROFILE_DIR/distribution/policies.json
+# for forward compatibility (harmless in ESR 153, useful if Firefox later
+# supports profile-local policies).
+set -eu
+
+SHARE_DIR="/usr/share/snowfox-browser"
+PROFILE_DIR="$HOME/.config/snowfox-browser/profile"
+RUNTIME_DIR="$HOME/.local/share/snowfox-browser/runtime"
+
+err() {
+    echo "snowfox-browser: $*" >&2
+    exit 1
+}
+
+# --- Sanity checks -----------------------------------------------------------
+[ -f "$SHARE_DIR/policies.json" ] || err "missing $SHARE_DIR/policies.json"
+[ -f "$SHARE_DIR/user.js" ] || err "missing $SHARE_DIR/user.js"
+[ -f "$SHARE_DIR/chrome/userChrome.css" ] || err "missing $SHARE_DIR/chrome/userChrome.css"
+[ -f "$SHARE_DIR/chrome/userContent.css" ] || err "missing $SHARE_DIR/chrome/userContent.css"
+
+FIREFOX_BIN="$(command -v firefox-esr 2>/dev/null || true)"
+[ -n "$FIREFOX_BIN" ] || err "firefox-esr not found (install the firefox-esr package)"
+FIREFOX_BIN="$(readlink -f "$FIREFOX_BIN")"
+[ -x "$FIREFOX_BIN" ] || err "firefox-esr binary not executable: $FIREFOX_BIN"
+FIREFOX_DIR="$(dirname "$FIREFOX_BIN")"
+
+# --- 1. Create profile directory --------------------------------------------
+mkdir -p "$PROFILE_DIR"
+
+# --- 2. First-run initialization of profile files ----------------------------
+if [ ! -f "$PROFILE_DIR/user.js" ]; then
+    cp "$SHARE_DIR/user.js" "$PROFILE_DIR/user.js"
+    mkdir -p "$PROFILE_DIR/chrome"
+    cp "$SHARE_DIR/chrome/userChrome.css" "$PROFILE_DIR/chrome/userChrome.css"
+    cp "$SHARE_DIR/chrome/userContent.css" "$PROFILE_DIR/chrome/userContent.css"
+fi
+
+# --- 3. Profile-local copy of policies.json (forward compatibility) ----------
+mkdir -p "$PROFILE_DIR/distribution"
+cp -f "$SHARE_DIR/policies.json" "$PROFILE_DIR/distribution/policies.json"
+
+# --- 4. Build private runtime app directory with own distribution/ -----------
+mkdir -p "$RUNTIME_DIR/distribution"
+
+# Symlink everything from the system Firefox install directory except the
+# launcher binary, firefox-bin and the system distribution directory.
+for entry in "$FIREFOX_DIR"/*; do
+    [ -e "$entry" ] || continue
+    name="$(basename "$entry")"
+    case "$name" in
+        firefox-esr|firefox-bin|distribution)
+            continue
+            ;;
+    esac
+    ln -sfn "$entry" "$RUNTIME_DIR/$name"
+done
+
+# Remove stale symlinks left over from older Firefox versions.
+for entry in "$RUNTIME_DIR"/*; do
+    [ -L "$entry" ] || continue
+    if [ ! -e "$entry" ]; then
+        rm -f "$entry"
+    fi
+done
+
+ln -sfn firefox-esr "$RUNTIME_DIR/firefox-bin"
+
+# Refresh the launcher copy if it is missing or differs from the system one
+# (e.g. after a firefox-esr package update).
+if [ ! -f "$RUNTIME_DIR/firefox-esr" ] || ! cmp -s "$FIREFOX_BIN" "$RUNTIME_DIR/firefox-esr"; then
+    tmp_bin="$RUNTIME_DIR/.firefox-esr.tmp.$$"
+    cp "$FIREFOX_BIN" "$tmp_bin"
+    chmod 755 "$tmp_bin"
+    mv -f "$tmp_bin" "$RUNTIME_DIR/firefox-esr"
+fi
+
+# Install our policies into the private distribution directory.
+cp -f "$SHARE_DIR/policies.json" "$RUNTIME_DIR/distribution/policies.json"
+
+# --- 5. Launch isolated Firefox ESR instance ---------------------------------
+# Give SnowFox its own WM_CLASS / Wayland app_id so taskbars, window switchers
+# and launchers (rofi, etc.) associate windows with snowfox-browser.desktop and
+# its own SnowFox icon instead of the system Firefox entry.
+export MOZ_APP_REMOTINGNAME="snowfox-browser"
+
+# --no-remote prevents taking over a running system Firefox instance.
+exec "$RUNTIME_DIR/firefox-esr" --profile "$PROFILE_DIR" --no-remote "$@"
