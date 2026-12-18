@@ -26,20 +26,29 @@
       ],
       "Default": "Startpage",
       "Remove": [
-        "Perplexity",
-        "@perplexity"
+        "Google",
+        "Bing",
+        "Amazon.com",
+        "eBay",
+        "Perplexity"
       ]
     },
     "FirefoxHome": {
       "SponsoredTopSites": false,
       "SponsoredPocket": false,
-      "SponsoredStories": false
+      "SponsoredStories": false,
+      "Pocket": false
     },
+    "NewTabPage": true,
     "UserMessaging": {
       "WhatsNew": false,
       "ExtensionRecommendations": false,
       "FeatureRecommendations": false,
       "UrlbarInterventions": false
+    },
+    "Homepage": {
+      "URL": "about:blank",
+      "StartPage": "homepage"
     }
   }
 }
