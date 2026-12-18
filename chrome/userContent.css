@@ -1,0 +1,82 @@
+/* SnowFoxOS Browser — userContent.css
+ * Theme: nightfox
+ * Erzwingt Dark Mode auf about:blank, newtab, home und Webseiten ohne eigenes Dark-Theme
+ */
+
+@-moz-document url("about:blank"),
+               url("about:newtab"),
+               url("about:home"),
+               url("about:privatebrowsing"),
+               url("about:preferences"),
+               url("about:addons") {
+  html, body {
+    background-color: #15161A !important;
+    color: #E5E9F0 !important;
+    scrollbar-color: #1E2028 #15161A !important;
+  }
+
+  a {
+    color: #B07CC6 !important;
+  }
+
+  input, textarea, select, button {
+    background-color: #1E2028 !important;
+    color: #E5E9F0 !important;
+    border: 1px solid #15161A !important;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: #9B59B6 !important;
+    outline: none !important;
+  }
+
+  /* Checkboxen / Radio */
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: #9B59B6 !important;
+  }
+}
+
+/* --- about:blank & private browsing: komplett dunkle Fläche --- */
+@-moz-document url("about:blank"),
+               url("about:privatebrowsing") {
+  html, body {
+    background-color: #15161A !important;
+    color: #E5E9F0 !important;
+  }
+
+  /* Versteckt das „Firefox"-Logo / Text auf privatebrowsing, falls vorhanden */
+  .private-browsing-info,
+  .logo-container {
+    display: none !important;
+  }
+}
+
+/* --- about:newtab / newtab: falls doch etwas geladen wird, dunkel --- */
+@-moz-document url("about:newtab"),
+               url("about:home") {
+  body,
+  .activity-stream,
+  .outer-wrapper {
+    background-color: #15161A !important;
+    color: #E5E9F0 !important;
+  }
+
+  .top-site-button,
+  .card,
+  .ds-card {
+    background-color: #1E2028 !important;
+    color: #E5E9F0 !important;
+    border-color: #15161A !important;
+  }
+
+  .top-site-button:hover,
+  .card:hover {
+    border-color: #9B59B6 !important;
+  }
+}
+
+/* --- Scrollbars global für Webseiten --- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1E2028 #15161A;
+}
