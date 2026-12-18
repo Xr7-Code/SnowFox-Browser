@@ -2,6 +2,12 @@
   "policies": {
     "DisableTelemetry": true,
     "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableFirefoxAccounts": true,
+    "DisableAccounts": true,
+    "DisableFeedbackCommands": true,
+    "DisableSetDesktopBackground": false,
+    "DontCheckDefaultBrowser": true,
     "AIControls": {
       "Default": {
         "Locked": true,
@@ -54,6 +60,24 @@
       "URL": "about:blank",
       "StartPage": "homepage",
       "Locked": true
+    },
+    "Preferences": {
+      "browser.theme.content-theme": {
+        "Value": 0,
+        "Status": "locked"
+      },
+      "browser.theme.toolbar-theme": {
+        "Value": 0,
+        "Status": "locked"
+      },
+      "ui.systemUsesDarkTheme": {
+        "Value": 1,
+        "Status": "locked"
+      },
+      "layout.css.prefers-color-scheme.content-override": {
+        "Value": 0,
+        "Status": "locked"
+      }
     }
   }
 }
