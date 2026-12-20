@@ -64,19 +64,19 @@
     "Preferences": {
       "browser.theme.content-theme": {
         "Value": 0,
-        "Status": "locked"
+        "Status": "default"
       },
       "browser.theme.toolbar-theme": {
         "Value": 0,
-        "Status": "locked"
+        "Status": "default"
       },
       "ui.systemUsesDarkTheme": {
         "Value": 1,
-        "Status": "locked"
+        "Status": "default"
       },
       "layout.css.prefers-color-scheme.content-override": {
         "Value": 0,
-        "Status": "locked"
+        "Status": "default"
       }
     }
   }

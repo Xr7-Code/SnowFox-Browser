@@ -29,8 +29,8 @@ Tested with Firefox ESR `153.9.0esr`.
 Download the `.deb` from the [latest release](https://github.com/Xr7-Code/SnowFox-Browser/releases/latest), then install it:
 
 ```bash
-wget https://github.com/Xr7-Code/SnowFox-Browser/releases/latest/download/snowfox-browser_1.0.0_amd64.deb
-sudo apt install ./snowfox-browser_1.0.0_amd64.deb
+wget https://github.com/Xr7-Code/SnowFox-Browser/releases/latest/download/snowfox-browser_1.0.1_amd64.deb
+sudo apt install ./snowfox-browser_1.0.1_amd64.deb
 ```
 
 Launch it from the application menu, rofi, or the terminal:
@@ -59,7 +59,7 @@ No compilation is required. The Debian package is built from the `deb/` tree wit
 ```bash
 mkdir -p dist
 dpkg-deb --build --root-owner-group deb/snowfox-browser \
-  dist/snowfox-browser_1.0.0_amd64.deb
+  dist/snowfox-browser_1.0.1_amd64.deb
 ```
 
 ## Files and configuration
