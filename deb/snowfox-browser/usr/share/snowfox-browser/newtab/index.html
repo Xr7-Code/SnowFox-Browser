@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SnowFox</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'; form-action https://www.startpage.com">
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; gap: 24px;
+         background: #15161A; color: #E5E9F0; font-family: sans-serif; }
+  h1 { margin: 0; font-weight: 500; }
+  form { width: min(560px, 90vw); }
+  input { box-sizing: border-box; width: 100%; padding: 12px 16px; font-size: 16px;
+          color: #E5E9F0; background: #1E2028; border: 1px solid #1E2028; border-radius: 6px; }
+  input:focus { outline: none; border-color: #9B59B6; }
+</style>
+</head>
+<body>
+  <img src="file:///usr/share/icons/hicolor/128x128/apps/snowfox-browser.png" width="96" height="96" alt="">
+  <h1>SnowFox</h1>
+  <form action="https://www.startpage.com/sp/search" method="get">
+    <input type="search" name="query" placeholder="Mit Startpage suchen" aria-label="Suche">
+  </form>
+</body>
+</html>

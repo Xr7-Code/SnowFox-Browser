@@ -28,20 +28,13 @@ user_pref("pdfjs.viewerCssTheme", 2);
 user_pref("widget.content.allow-gtk-dark-theme", true);
 
 // ============================================================
-// 3. Tabs von anderen Geräten / Sync vollständig deaktivieren
+// 3. Mozilla-Konto / Sync (Passwörter, Lesezeichen, Verlauf)
 // ============================================================
-user_pref("identity.fxaccounts.enabled", false);
-user_pref("services.sync.enabled", false);
-user_pref("services.sync.engine.tabs", false);
-user_pref("services.sync.engine.history", false);
-user_pref("services.sync.engine.bookmarks", false);
-user_pref("services.sync.engine.passwords", false);
-user_pref("services.sync.engine.addons", false);
-user_pref("services.sync.engine.prefs", false);
-user_pref("services.sync.engine.creditcards", false);
-user_pref("services.sync.engine.addresses", false);
-user_pref("services.sync.engine.tabs.remote", false);
-user_pref("browser.tabs.remote.disabled", true);
+// Nur das Konto freischalten. Was synchronisiert wird, stellst du unter
+// Einstellungen -> Sync ein (Vorgaben in snowfox.cfg); hier steht es bewusst
+// nicht, sonst würde deine Auswahl bei jedem Start zurückgesetzt.
+user_pref("identity.fxaccounts.enabled", true);
+user_pref("signon.rememberSignons", true);
 
 // ============================================================
 // 4. Horizontale Tab-Leiste ausblenden
@@ -80,9 +73,11 @@ user_pref("browser.discovery.enabled", false);
 // ============================================================
 // 8. Neue Tab-Seite / Startseite minimieren
 // ============================================================
-user_pref("browser.startup.homepage", "about:blank");
+// Startseite / Neuer Tab: Einstellungen -> Startseite (siehe snowfox.cfg)
 user_pref("browser.startup.homepage_override.mstone", "ignore");
-user_pref("browser.newtabpage.enabled", false);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("trailhead.firstrun.didSeeAboutWelcome", true);
+user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
 user_pref("browser.newtab.preload", false);
 user_pref("browser.newtabpage.activity-stream.feeds.topsites", false);
 user_pref("browser.newtabpage.activity-stream.feeds.section.highlights", false);

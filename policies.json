@@ -3,8 +3,6 @@
     "DisableTelemetry": true,
     "DisableFirefoxStudies": true,
     "DisablePocket": true,
-    "DisableFirefoxAccounts": true,
-    "DisableAccounts": true,
     "DisableFeedbackCommands": true,
     "DisableSetDesktopBackground": false,
     "DontCheckDefaultBrowser": true,
@@ -49,17 +47,11 @@
       "Highlights": false,
       "Locked": true
     },
-    "NewTabPage": false,
     "UserMessaging": {
       "WhatsNew": false,
       "ExtensionRecommendations": false,
       "FeatureRecommendations": false,
       "UrlbarInterventions": false
-    },
-    "Homepage": {
-      "URL": "about:blank",
-      "StartPage": "homepage",
-      "Locked": true
     },
     "Preferences": {
       "browser.theme.content-theme": {

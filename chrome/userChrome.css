@@ -265,8 +265,7 @@ notification-message {
 #menu_tabsSidebar,
 #appMenuViewTabsSidebar,
 #appMenuRemoteTabs,
-#PanelUI-remotetabs-main,
-.sync-ui-item {
+#PanelUI-remotetabs-main {
   display: none !important;
 }
 

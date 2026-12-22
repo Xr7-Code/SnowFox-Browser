@@ -1,0 +1,14 @@
+
+/* --- SnowFox App-Modus: keine Tab-Leiste, keine URL-Leiste, keine Sidebar ---
+ * Popup-Fenster (z. B. Login über Google) haben chromehidden~="toolbar" und
+ * behalten ihre Adressanzeige, damit man sieht, wo man sein Passwort eingibt.
+ */
+:root:not([chromehidden~="toolbar"]) #navigator-toolbox {
+  visibility: collapse !important;
+}
+#sidebar-main,
+#sidebar-box,
+#sidebar-splitter,
+#sidebar-launcher-splitter {
+  display: none !important;
+}

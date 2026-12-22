@@ -1,29 +1,18 @@
 #!/bin/sh
 # SnowFox Browser launcher
 #
-# Starts the system firefox-esr binary with a completely separate profile
-# under $HOME/.config/snowfox-browser/profile and a private Firefox "app
-# distribution" directory under $HOME/.local/share/snowfox-browser/runtime.
+# Starts the system firefox-esr with its own profile and a private runtime
+# directory under $HOME/.local/share/snowfox-browser/runtime.
 #
-# Why the private runtime directory:
-#   Firefox ESR 153 only reads enterprise policies from
-#     - /etc/firefox/policies/policies.json (system-wide, MOZ_SYSTEM_POLICIES), or
-#     - <XREAppDist>/policies.json (distribution/ next to the Firefox binary).
-#   It does NOT read a profile-local distribution/policies.json, and there is
-#   no MOZ_ENTERPRISE_POLICIES_DIR environment variable in ESR 153.
-#   Therefore the wrapper creates a private app directory consisting of a copy
-#   of the small firefox-esr launcher plus symlinks to the system libraries,
-#   with its own distribution/policies.json. Running that launcher makes
-#   XREAppDist point to our private distribution directory, so policies are
-#   supplied only to this SnowFox instance without touching system files.
-#
-# The policies are additionally copied to PROFILE_DIR/distribution/policies.json
-# for forward compatibility (harmless in ESR 153, useful if Firefox later
-# supports profile-local policies).
+# Why the private runtime directory: Firefox only reads policies and autoconfig
+# from system paths or from next to its binary. The runtime therefore contains a
+# copy of the small firefox-esr launcher, symlinks to the system libraries and
+# SnowFox's own distribution/policies.json, autoconfig (snowfox.cfg) and a
+# rebranded copy of browser/omni.ja. The system Firefox is never modified.
 set -eu
 
 SHARE_DIR="/usr/share/snowfox-browser"
-PROFILE_DIR="$HOME/.config/snowfox-browser/profile"
+CONFIG_DIR="$HOME/.config/snowfox-browser"
 RUNTIME_DIR="$HOME/.local/share/snowfox-browser/runtime"
 
 err() {
@@ -31,11 +20,79 @@ err() {
     exit 1
 }
 
+usage() {
+    cat <<'USAGE'
+Usage: snowfox-browser [options] [URL...]
+  --app URL          open URL as a web app: no tab bar, no address bar,
+                     separate profile and process (--web-app is an alias)
+  --app-name NAME    name of the app profile (default: host name of the URL)
+  --private-window [URL]
+  -v, --version      show the SnowFox and Firefox ESR version
+Other options are passed on to Firefox.
+USAGE
+}
+
+SNOWFOX_VERSION=$(cat "$SHARE_DIR/VERSION" 2>/dev/null || echo unknown)
+export SNOWFOX_VERSION   # shown in the About dialog (snowfox.cfg)
+
+# --- Arguments ---------------------------------------------------------------
+APP_URL=""
+APP_NAME=""
+# Collect all other arguments again in "$@" without losing quoting.
+remaining=$#
+while [ "$remaining" -gt 0 ]; do
+    arg=$1
+    shift
+    remaining=$((remaining - 1))
+    case "$arg" in
+        --app|--web-app|--app-name)
+            [ "$remaining" -gt 0 ] || err "$arg needs a value"
+            if [ "$arg" = "--app-name" ]; then APP_NAME=$1; else APP_URL=$1; fi
+            shift
+            remaining=$((remaining - 1))
+            ;;
+        --app=*|--web-app=*) APP_URL=${arg#*=} ;;
+        --app-name=*) APP_NAME=${arg#*=} ;;
+        -h|--help) usage; exit 0 ;;
+        -v|--version)
+            echo "SnowFox Browser $SNOWFOX_VERSION"
+            firefox-esr --version 2>/dev/null | sed 's/^Mozilla /based on /' || true
+            exit 0
+            ;;
+        *) set -- "$@" "$arg" ;;
+    esac
+done
+
+if [ -n "$APP_URL" ]; then
+    case "$APP_URL" in
+        -*) err "invalid app URL: $APP_URL" ;;
+        *\"*|*\\*) err "app URL must not contain quotes or backslashes" ;;
+        http://*|https://*|file://*) ;;
+        /*) APP_URL="file://$APP_URL" ;;
+        *) APP_URL="https://$APP_URL" ;;
+    esac
+    if [ -z "$APP_NAME" ]; then
+        APP_NAME=${APP_URL#*://}
+        case "$APP_URL" in
+            file://*) APP_NAME=${APP_NAME##*/} ;;
+            *) APP_NAME=${APP_NAME%%[/?#]*} ;;
+        esac
+    fi
+    APP_ID=$(printf '%s' "$APP_NAME" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9._-' '-')
+    case "$APP_ID" in ""|.*) APP_ID="app-$APP_ID" ;; esac
+    PROFILE_DIR="$CONFIG_DIR/apps/$APP_ID"
+    REMOTING_NAME="snowfox-app-$APP_ID"
+else
+    [ -z "$APP_NAME" ] || err "--app-name only works together with --app"
+    PROFILE_DIR="$CONFIG_DIR/profile"
+    REMOTING_NAME="snowfox-browser"
+fi
+
 # --- Sanity checks -----------------------------------------------------------
-[ -f "$SHARE_DIR/policies.json" ] || err "missing $SHARE_DIR/policies.json"
-[ -f "$SHARE_DIR/user.js" ] || err "missing $SHARE_DIR/user.js"
-[ -f "$SHARE_DIR/chrome/userChrome.css" ] || err "missing $SHARE_DIR/chrome/userChrome.css"
-[ -f "$SHARE_DIR/chrome/userContent.css" ] || err "missing $SHARE_DIR/chrome/userContent.css"
+for file in policies.json user.js chrome/userChrome.css chrome/userContent.css \
+    autoconfig/autoconfig.js autoconfig/snowfox.cfg rebrand.py; do
+    [ -f "$SHARE_DIR/$file" ] || err "missing $SHARE_DIR/$file"
+done
 
 FIREFOX_BIN="$(command -v firefox-esr 2>/dev/null || true)"
 [ -n "$FIREFOX_BIN" ] || err "firefox-esr not found (install the firefox-esr package)"
@@ -43,64 +100,152 @@ FIREFOX_BIN="$(readlink -f "$FIREFOX_BIN")"
 [ -x "$FIREFOX_BIN" ] || err "firefox-esr binary not executable: $FIREFOX_BIN"
 FIREFOX_DIR="$(dirname "$FIREFOX_BIN")"
 
-# --- 1. Create profile directory --------------------------------------------
-mkdir -p "$PROFILE_DIR"
+# --- Private runtime directory -----------------------------------------------
+# link_tree SOURCE TARGET SKIP...: symlink every entry of SOURCE into TARGET
+link_tree() {
+    src=$1
+    dst=$2
+    shift 2
+    # Older versions symlinked whole directories; replace those by real ones.
+    [ ! -L "$dst" ] || rm -f "$dst"
+    mkdir -p "$dst"
+    for entry in "$src"/*; do
+        [ -e "$entry" ] || continue
+        name=${entry##*/}
+        case " $* " in *" $name "*) continue ;; esac
+        ln -sfn "$entry" "$dst/$name"
+    done
+    for entry in "$dst"/*; do
+        if [ -L "$entry" ] && [ ! -e "$entry" ]; then rm -f "$entry"; fi
+    done
+}
 
-# --- 2. First-run initialization of profile files ----------------------------
-if [ ! -f "$PROFILE_DIR/user.js" ]; then
-    cp "$SHARE_DIR/user.js" "$PROFILE_DIR/user.js"
-    mkdir -p "$PROFILE_DIR/chrome"
-    cp "$SHARE_DIR/chrome/userChrome.css" "$PROFILE_DIR/chrome/userChrome.css"
-    cp "$SHARE_DIR/chrome/userContent.css" "$PROFILE_DIR/chrome/userContent.css"
-fi
-
-# --- 3. Profile-local copy of policies.json (forward compatibility) ----------
-mkdir -p "$PROFILE_DIR/distribution"
-cp -f "$SHARE_DIR/policies.json" "$PROFILE_DIR/distribution/policies.json"
-
-# --- 4. Build private runtime app directory with own distribution/ -----------
-mkdir -p "$RUNTIME_DIR/distribution"
-
-# Symlink everything from the system Firefox install directory except the
-# launcher binary, firefox-bin and the system distribution directory.
-for entry in "$FIREFOX_DIR"/*; do
-    [ -e "$entry" ] || continue
-    name="$(basename "$entry")"
-    case "$name" in
-        firefox-esr|firefox-bin|distribution)
-            continue
-            ;;
-    esac
-    ln -sfn "$entry" "$RUNTIME_DIR/$name"
+link_tree "$FIREFOX_DIR" "$RUNTIME_DIR" \
+    firefox-esr firefox-bin distribution defaults browser
+link_tree "$FIREFOX_DIR/defaults" "$RUNTIME_DIR/defaults" pref
+link_tree "$FIREFOX_DIR/defaults/pref" "$RUNTIME_DIR/defaults/pref"
+link_tree "$FIREFOX_DIR/browser" "$RUNTIME_DIR/browser" omni.ja extensions chrome
+link_tree "$FIREFOX_DIR/browser/chrome" "$RUNTIME_DIR/browser/chrome" icons
+link_tree "$FIREFOX_DIR/browser/chrome/icons" "$RUNTIME_DIR/browser/chrome/icons" default
+link_tree "$FIREFOX_DIR/browser/chrome/icons/default" \
+    "$RUNTIME_DIR/browser/chrome/icons/default" \
+    default16.png default32.png default48.png default64.png default128.png
+# Window icons (X11)
+for size in 16 32 48 64 128; do
+    icon="/usr/share/icons/hicolor/${size}x${size}/apps/snowfox-browser.png"
+    [ -f "$icon" ] || icon="/usr/share/icons/hicolor/32x32/apps/snowfox-browser.png"
+    [ ! -f "$icon" ] || ln -sfn "$icon" "$RUNTIME_DIR/browser/chrome/icons/default/default$size.png"
 done
-
-# Remove stale symlinks left over from older Firefox versions.
-for entry in "$RUNTIME_DIR"/*; do
-    [ -L "$entry" ] || continue
-    if [ ! -e "$entry" ]; then
-        rm -f "$entry"
-    fi
-done
-
+link_tree "$FIREFOX_DIR/browser/extensions" "$RUNTIME_DIR/browser/extensions"
 ln -sfn firefox-esr "$RUNTIME_DIR/firefox-bin"
 
-# Refresh the launcher copy if it is missing or differs from the system one
-# (e.g. after a firefox-esr package update).
-if [ ! -f "$RUNTIME_DIR/firefox-esr" ] || ! cmp -s "$FIREFOX_BIN" "$RUNTIME_DIR/firefox-esr"; then
-    tmp_bin="$RUNTIME_DIR/.firefox-esr.tmp.$$"
-    cp "$FIREFOX_BIN" "$tmp_bin"
-    chmod 755 "$tmp_bin"
-    mv -f "$tmp_bin" "$RUNTIME_DIR/firefox-esr"
+# install_file SOURCE TARGET: atomic copy, only if different
+install_file() {
+    cmp -s "$1" "$2" && return 0
+    cp "$1" "$2.tmp.$$"
+    mv -f "$2.tmp.$$" "$2"
+}
+
+install_file "$FIREFOX_BIN" "$RUNTIME_DIR/firefox-esr"
+chmod 755 "$RUNTIME_DIR/firefox-esr"
+mkdir -p "$RUNTIME_DIR/distribution"
+install_file "$SHARE_DIR/policies.json" "$RUNTIME_DIR/distribution/policies.json"
+install_file "$SHARE_DIR/autoconfig/autoconfig.js" "$RUNTIME_DIR/defaults/pref/autoconfig.js"
+install_file "$SHARE_DIR/autoconfig/snowfox.cfg" "$RUNTIME_DIR/snowfox.cfg"
+
+# Rebranded omni.ja and language packs. Rebuilt only after an update of
+# firefox-esr or SnowFox. If that fails, the browser still starts as "Firefox".
+BRAND_STAMP=$(stat -L -c '%n %s %Y' "$SHARE_DIR/rebrand.py" \
+    "$FIREFOX_DIR/browser/omni.ja" "$FIREFOX_DIR"/browser/extensions/langpack-*.xpi \
+    2>/dev/null || true)
+if [ "$BRAND_STAMP" != "$(cat "$RUNTIME_DIR/.brand-stamp" 2>/dev/null || true)" ] \
+    || [ ! -e "$RUNTIME_DIR/browser/omni.ja" ]; then
+    branded=1
+    for source in "$FIREFOX_DIR/browser/omni.ja" "$FIREFOX_DIR"/browser/extensions/langpack-*.xpi; do
+        [ -e "$source" ] || continue
+        target="$RUNTIME_DIR${source#"$FIREFOX_DIR"}"
+        if [ -L "$target" ]; then rm -f "$target"; fi
+        if ! python3 "$SHARE_DIR/rebrand.py" "$source" "$target"; then
+            echo "snowfox-browser: rebranding failed for $source" >&2
+            ln -sfn "$source" "$target"
+            branded=0
+        fi
+    done
+    if [ "$branded" = 1 ]; then
+        printf '%s\n' "$BRAND_STAMP" > "$RUNTIME_DIR/.brand-stamp"
+    fi
 fi
 
-# Install our policies into the private distribution directory.
-cp -f "$SHARE_DIR/policies.json" "$RUNTIME_DIR/distribution/policies.json"
+# --- Profile ------------------------------------------------------------------
+mkdir -p "$PROFILE_DIR/chrome"
 
-# --- 5. Launch isolated Firefox ESR instance ---------------------------------
-# Give SnowFox its own WM_CLASS / Wayland app_id so taskbars, window switchers
-# and launchers (rofi, etc.) associate windows with snowfox-browser.desktop and
-# its own SnowFox icon instead of the system Firefox entry.
-export MOZ_APP_REMOTINGNAME="snowfox-browser"
+profile_in_use() {
+    pid=$(readlink "$PROFILE_DIR/lock" 2>/dev/null) || return 1
+    pid=${pid##*+}
+    kill -0 "$pid" 2>/dev/null
+}
 
-# --no-remote prevents taking over a running system Firefox instance.
-exec "$RUNTIME_DIR/firefox-esr" --profile "$PROFILE_DIR" --no-remote "$@"
+# 1.0.x profiles have account/sync switched off in prefs.js: remove those values once.
+if [ ! -e "$PROFILE_DIR/.migrated-1.0.2" ] && ! profile_in_use; then
+    if [ -f "$PROFILE_DIR/prefs.js" ]; then
+        sed -i -E '/^user_pref\("(identity\.fxaccounts\.enabled|services\.sync\.enabled|services\.sync\.engine\.[a-z.]+|browser\.tabs\.remote\.disabled|browser\.newtabpage\.enabled|browser\.startup\.homepage)",/d' \
+            "$PROFILE_DIR/prefs.js"
+    fi
+    : > "$PROFILE_DIR/.migrated-1.0.2"
+fi
+
+# update_managed TARGET PART...: TARGET = concatenation of the existing PARTs.
+# Rewritten only when that result changes (package update or new overrides).
+# A file edited by hand is backed up before it is replaced.
+update_managed() {
+    target=$1
+    shift
+    new="$target.tmp.$$"
+    : > "$new"
+    for part in "$@"; do
+        if [ -f "$part" ]; then cat "$part" >> "$new"; fi
+    done
+    sum=$(cksum < "$new")
+    if [ -f "$target" ] && [ "$sum" = "$(cat "$target.sum" 2>/dev/null || true)" ]; then
+        rm -f "$new"
+        return 0
+    fi
+    if [ -f "$target" ] && ! cmp -s "$target" "$new" \
+        && [ "$(cksum < "$target")" != "$(cat "$target.sum" 2>/dev/null || true)" ]; then
+        cp "$target" "$target.bak-$(date +%Y%m%d-%H%M%S)"
+    fi
+    mv -f "$new" "$target"
+    printf '%s\n' "$sum" > "$target.sum"
+}
+
+if [ -n "$APP_URL" ]; then
+    printf 'user_pref("snowfox.appURL", "%s");\n' "$APP_URL" > "$PROFILE_DIR/app-url.js"
+    update_managed "$PROFILE_DIR/user.js" "$SHARE_DIR/user.js" "$SHARE_DIR/app/user.js" \
+        "$PROFILE_DIR/app-url.js" "$PROFILE_DIR/user-overrides.js"
+    update_managed "$PROFILE_DIR/chrome/userChrome.css" "$SHARE_DIR/chrome/userChrome.css" \
+        "$SHARE_DIR/app/userChrome.css" "$PROFILE_DIR/chrome/userChrome-overrides.css"
+else
+    update_managed "$PROFILE_DIR/user.js" "$SHARE_DIR/user.js" "$PROFILE_DIR/user-overrides.js"
+    update_managed "$PROFILE_DIR/chrome/userChrome.css" "$SHARE_DIR/chrome/userChrome.css" \
+        "$PROFILE_DIR/chrome/userChrome-overrides.css"
+fi
+update_managed "$PROFILE_DIR/chrome/userContent.css" "$SHARE_DIR/chrome/userContent.css" \
+    "$PROFILE_DIR/chrome/userContent-overrides.css"
+
+# A changed omni.ja or autoconfig needs a fresh startup cache.
+CACHE_STAMP=$(printf '%s' "$BRAND_STAMP" | cat - "$SHARE_DIR/autoconfig/snowfox.cfg" | cksum)
+if [ "$CACHE_STAMP" != "$(cat "$PROFILE_DIR/.cache-stamp" 2>/dev/null || true)" ]; then
+    rm -f "$PROFILE_DIR/compatibility.ini"
+    printf '%s\n' "$CACHE_STAMP" > "$PROFILE_DIR/.cache-stamp"
+fi
+
+# --- Launch --------------------------------------------------------------------
+# Own WM_CLASS / Wayland app_id per browser and per web app. It also keys
+# Firefox's remoting, so a second call opens in the running SnowFox instance
+# and never in the system Firefox.
+export MOZ_APP_REMOTINGNAME="$REMOTING_NAME"
+
+if [ -n "$APP_URL" ]; then
+    exec "$RUNTIME_DIR/firefox-esr" --profile "$PROFILE_DIR" --new-window "$APP_URL" "$@"
+fi
+exec "$RUNTIME_DIR/firefox-esr" --profile "$PROFILE_DIR" "$@"
